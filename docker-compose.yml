@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  # SQL Server Database
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: coffeestore-sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=StrongPassword123!
+      - MSSQL_PID=Express
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - coffeestore-network
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P StrongPassword123! -Q 'SELECT 1' -C || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # Coffee Store API
+  coffeestore-api:
+    build:
+      context: .
+      dockerfile: PRN232.Lab2.CoffeeStore.API/Dockerfile
+    container_name: coffeestore-api
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=ShopDB;User Id=sa;Password=StrongPassword123!;TrustServerCertificate=True;
+    ports:
+      - "8300:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - coffeestore-network
+
+volumes:
+  sqlserver_data:
+    driver: local
+
+networks:
+  coffeestore-network:
+    driver: bridge

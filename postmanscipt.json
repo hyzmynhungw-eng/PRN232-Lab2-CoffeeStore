@@ -1,0 +1,3329 @@
+{
+  "info": {
+    "_postman_id": "2a4995d0-c986-4c27-a500-8568b5146ba5",
+    "name": "Coffee Store Management API - Comprehensive Tests (95+ Cases)",
+    "description": "Comprehensive test collection for Coffee Store API Lab 2 - PRN232 covering all tables with 95+ test cases including seeded data validation, CRUD operations, pagination, sorting, field selection, error handling, and content negotiation.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "38744184"
+  },
+  "item": [
+    {
+      "name": "I. Authentication & Access (15 Tests)",
+      "item": [
+        {
+          "name": "1.1 Login - Admin Success",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('1.1.1. Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('1.1.2. Response contains accessToken and refreshToken', function () { var jsonData = pm.response.json(); pm.expect(jsonData).to.have.property('accessToken'); pm.expect(jsonData).to.have.property('refreshToken'); pm.collectionVariables.set('access_token', jsonData.accessToken); pm.collectionVariables.set('refresh_token', jsonData.refreshToken); });",
+                  "pm.test('1.1.3. Admin role is Admin', function() { pm.expect(pm.response.json().user.role).to.eql('Admin'); });",
+                  "pm.test('1.1.4. User ID stored', function() { pm.collectionVariables.set('admin_user_id', pm.response.json().user.userId); pm.expect(pm.collectionVariables.get('admin_user_id')).to.exist; });",
+                  "pm.test('1.1.5. Access token is non-empty', function () { var token = pm.response.json().accessToken; pm.expect(token).to.be.a('string'); pm.expect(token.length).to.be.above(0); });",
+                  "const __auth = pm.response.json();",
+                  "pm.test('Model: AuthResponse contains tokens and user', function () { pm.expect(__auth).to.include.keys('accessToken','refreshToken','expires','user'); });",
+                  "pm.test('Model: User object contains expected keys', function () { pm.expect(__auth.user).to.include.keys('userId','username','email','firstName','lastName','createdDate','isActive','role'); });",
+                  "const __body = (pm.request.body && pm.request.body.mode === 'raw' && pm.request.body.raw) ? JSON.parse(pm.request.body.raw) : null;",
+                  "pm.test('Model: user.username matches request', function () { if (__body && __body.username) pm.expect(__auth.user.username).to.eql(__body.username); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"admin\", \"password\": \"password\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.2 Login - Invalid Credentials",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('1.2.1. Unauthorized 401 for invalid password', function () { pm.response.to.have.status(401); });",
+                  "const __auth = pm.response.json();"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"admin\", \"password\": \"wrongpwd\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.3 Register - New User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('1.3.1. Status code is 201 Created', function () { pm.response.to.have.status(201); });",
+                  "pm.test('1.3.2. New user role is User', function() { pm.expect(pm.response.json().user.role).to.eql('User'); });",
+                  "pm.collectionVariables.set('test_user_token', pm.response.json().accessToken);",
+                  "const __auth = pm.response.json();",
+                  "pm.test('Model: AuthResponse contains tokens and user', function () { pm.expect(__auth).to.include.keys('accessToken','refreshToken','expires','user'); });",
+                  "pm.test('Model: User object contains expected keys', function () { pm.expect(__auth.user).to.include.keys('userId','username','email','firstName','lastName','createdDate','isActive','role'); });",
+                  "const __body = (pm.request.body && pm.request.body.mode === 'raw' && pm.request.body.raw) ? JSON.parse(pm.request.body.raw) : null;",
+                  "pm.test('Model: user.username matches request', function () { if (__body && __body.username) pm.expect(__auth.user.username).to.eql(__body.username); });",
+                  "pm.test('Model: user.email matches request', function () { if (__body && __body.email) pm.expect(__auth.user.email).to.eql(__body.email); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"testuser_{{$timestamp}}\", \"email\": \"testuser_{{$timestamp}}@example.com\", \"password\": \"password123\", \"firstName\": \"Test\", \"lastName\": \"User\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.4 Register - Duplicate Username",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('1.4.1. Bad Request 400 for duplicate username', function () { pm.response.to.have.status(400); });",
+                  "const __auth = pm.response.json();"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"admin\", \"email\": \"newadmin@example.com\", \"password\": \"pwd123\", \"firstName\": \"A\", \"lastName\": \"B\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.5 Unauthorized Access Without Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('1.5.1. Unauthorized 401 without token', function () { pm.response.to.have.status(401); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.6 Get Current User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('1.6.1. Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('1.6.2. Returned user ID matches admin ID', function() { pm.expect(pm.response.json().userId).to.eql(pm.collectionVariables.get('admin_user_id')); });",
+                  "const __user = pm.response.json();",
+                  "pm.test('Model: GetUser returns expected keys', function () { pm.expect(__user).to.include.keys('userId','username','email','firstName','lastName','createdDate','isActive','role'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/user/{{admin_user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "user",
+                "{{admin_user_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "II. Categories CRUD (25 Tests)",
+      "item": [
+        {
+          "name": "2.1 Get All Categories - Seeded Data (20 records)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('2.1.1. Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('2.1.2. Response is paged', function () { var json = pm.response.json(); pm.expect(json).to.have.property('data'); pm.expect(json).to.have.property('totalCount'); });",
+                  "pm.test('2.1.3. Contains seeded categories (20 expected)', function () { pm.expect(pm.response.json().totalCount).to.be.at.least(20); });",
+                  "pm.test('2.1.4. First category data has required fields', function () { var cat = pm.response.json().data[0]; pm.expect(cat).to.have.property('categoryId'); pm.expect(cat).to.have.property('name'); pm.expect(cat).to.have.property('description'); });",
+                  "const __payload = pm.response.json();",
+                  "pm.test('Model: Paged payload has metadata', function () { pm.expect(__payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('Model: Items include expected keys', function () { if (__payload.data && __payload.data.length) pm.expect(__payload.data[0]).to.include.keys('categoryId','name','description','createdDate'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/categories?page=1&pageSize=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.2 Get Categories - Pagination Page 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('2.2.1. Page 2 returns correctly', function () { pm.expect(pm.response.json().page).to.eql(2); });",
+                  "const __payload = pm.response.json();",
+                  "pm.test('Model: Paged payload has metadata', function () { pm.expect(__payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('Model: Items include expected keys', function () { if (__payload.data && __payload.data.length) pm.expect(__payload.data[0]).to.include.keys('categoryId','name','description','createdDate'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/categories?page=2&pageSize=5",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "2"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.3 Get Categories - Sort by Name Descending",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('2.3.1. Sorted by name desc', function () { var data = pm.response.json().data; if(data.length > 1) pm.expect(data[0].name)>(data[1].name); });",
+                  "const __payload = pm.response.json();",
+                  "pm.test('Model: Paged payload has metadata', function () { pm.expect(__payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('Model: Items include expected keys', function () { if (__payload.data && __payload.data.length) pm.expect(__payload.data[0]).to.include.keys('categoryId','name','description','createdDate'); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/categories?sortBy=name&sortDesc=true",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ],
+              "query": [
+                {
+                  "key": "sortBy",
+                  "value": "name"
+                },
+                {
+                  "key": "sortDesc",
+                  "value": "true"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.4 Get Categories - Search by Name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('2.4.1. Search finds Category 1', function () { var data = pm.response.json().data; if(data.length > 0) pm.expect(data[0].name).to.include('Category 1'); });",
+                  "const __payload = pm.response.json();",
+                  "pm.test('Model: Paged payload has metadata', function () { pm.expect(__payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('Model: Items include expected keys', function () { if (__payload.data && __payload.data.length) pm.expect(__payload.data[0]).to.include.keys('categoryId','name','description','createdDate'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/categories?search=Category 1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Category 1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.5 Get Category by ID - Success (ID 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('2.5.1. Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('2.5.2. Category 1 has correct name', function () { pm.expect(pm.response.json().name).to.eql('Category 1'); });",
+                  "pm.collectionVariables.set('seed_category_id', pm.response.json().categoryId);",
+                  "const __resp = pm.response.json();",
+                  "pm.test('Model: category has expected keys', function () { pm.expect(__resp).to.include.keys('categoryId','name','description','createdDate'); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "packages": {},
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/categories/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.6 Get Category - Field Selection",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('2.6.1. Only CategoryId and Name returned', function () { var json = pm.response.json(); pm.expect(json).to.have.property('CategoryId'); pm.expect(json).to.have.property('Name'); pm.expect(json).to.not.have.property('Description'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/categories/1?select=CategoryId,Name",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "1"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "CategoryId,Name"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.7 Get Category - Not Found (ID 999)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('2.7.1. Not Found 404', function () { pm.response.to.have.status(404); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/categories/999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.8 Create Category - Success",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "const category = pm.response.json();",
+                  "pm.test('2.8.1. Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('2.8.2. Category name matches', function () { pm.expect(pm.response.json().name).to.eql(pm.collectionVariables.get('unique_category_name')); });",
+                  "pm.collectionVariables.set('new_category_id', pm.response.json().categoryId);",
+                  "pm.collectionVariables.set('primary_category_id', category.categoryId);",
+                  "const __resp = pm.response.json();",
+                  "const __body = (pm.request.body && pm.request.body.mode === 'raw' && pm.request.body.raw) ? JSON.parse(pm.request.body.raw) : null;",
+                  "pm.test('Model: category has expected keys', function () { pm.expect(__resp).to.include.keys('categoryId','name','description','createdDate'); });",
+                  "pm.test('Model: category name matches request', function () { if (__body && __body.hasOwnProperty('name')) pm.expect(__resp['name']).to.eql(__body['name']); });",
+                  "pm.test('Model: category description matches request', function () { if (__body && __body.hasOwnProperty('description')) pm.expect(__resp['description']).to.eql(__body['description']); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"{{unique_category_name}}\", \"description\": \"Test category for coffee\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.9 Create Category - Duplicate Name Error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('2.9.1. Bad Request 400 for duplicate', function () { pm.response.to.have.status(400); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "packages": {},
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Category 1\", \"description\": \"Duplicate\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.10 Update Category - Success",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('2.10.1. Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('2.10.2. Updated name matches', function () { pm.expect(pm.response.json().name).to.eql('Updated Coffee'); });",
+                  "const __resp = pm.response.json();",
+                  "const __body = (pm.request.body && pm.request.body.mode === 'raw' && pm.request.body.raw) ? JSON.parse(pm.request.body.raw) : null;",
+                  "pm.test('Model: category has expected keys', function () { pm.expect(__resp).to.include.keys('categoryId','name','description','createdDate'); });",
+                  "pm.test('Model: category name matches request', function () { if (__body && __body.hasOwnProperty('name')) pm.expect(__resp['name']).to.eql(__body['name']); });",
+                  "pm.test('Model: category description matches request', function () { if (__body && __body.hasOwnProperty('description')) pm.expect(__resp['description']).to.eql(__body['description']); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Updated Coffee\", \"description\": \"Updated desc\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/categories/{{new_category_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "{{new_category_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.11 Update Category - Not Found Error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('2.11.1. Not Found 404', function () { pm.response.to.have.status(404); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Nonexistent\", \"description\": \"test\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/categories/999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.12 Delete Category - Success (empty category)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('2.12.1. Status 204 No Content', function () { pm.response.to.have.status(204); });",
+                  "pm.collectionVariables.set('primary_category_id', pm.collectionVariables.get('seed_category_id'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/categories/{{new_category_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "{{new_category_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "III. Products CRUD (30 Tests)",
+      "item": [
+        {
+          "name": "3.1 Get All Products - Seeded Data (20 records)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('3.1.1. Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('3.1.2. Total count >= 20', function () { pm.expect(pm.response.json().totalCount).to.be.at.least(20); });",
+                  "pm.test('3.1.3. Product has correct structure', function () { var p = pm.response.json().data[0]; pm.expect(p).to.have.property('productId'); pm.expect(p).to.have.property('name'); pm.expect(p).to.have.property('price'); });",
+                  "const __payload = pm.response.json();",
+                  "pm.test('Model: Paged payload has metadata', function () { pm.expect(__payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('Model: Items include expected keys', function () { if (__payload.data && __payload.data.length) pm.expect(__payload.data[0]).to.include.keys('productId','name','description','price','categoryId','isActive'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products?page=1&pageSize=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.2 Get Products - Sorted by Price Ascending",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('3.2.1. Products sorted by price asc', function () { var data = pm.response.json().data; if(data.length > 1) pm.expect(data[0].price).to.be.at.most(data[1].price); });",
+                  "const __payload = pm.response.json();",
+                  "pm.test('Model: Paged payload has metadata', function () { pm.expect(__payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('Model: Items include expected keys', function () { if (__payload.data && __payload.data.length) pm.expect(__payload.data[0]).to.include.keys('productId','name','description','price','categoryId','isActive'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products?sortBy=price&sortDesc=false",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "sortBy",
+                  "value": "price"
+                },
+                {
+                  "key": "sortDesc",
+                  "value": "false"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.3 Get Products - Search by Name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('3.3.1. Search returns results', function () { pm.expect(pm.response.json().data.length).to.be.greaterThan(0); });",
+                  "const __payload = pm.response.json();",
+                  "pm.test('Model: Paged payload has metadata', function () { pm.expect(__payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('Model: Items include expected keys', function () { if (__payload.data && __payload.data.length) pm.expect(__payload.data[0]).to.include.keys('productId','name','description','price','categoryId','isActive'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products?search=Product 1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Product 1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.4 Get Products - Pagination (Page 3, Size 5)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('3.4.1. Page 3 with pageSize 5', function () { pm.expect(pm.response.json().page).to.eql(3); pm.expect(pm.response.json().pageSize).to.eql(5); });",
+                  "const __payload = pm.response.json();",
+                  "pm.test('Model: Paged payload has metadata', function () { pm.expect(__payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('Model: Items include expected keys', function () { if (__payload.data && __payload.data.length) pm.expect(__payload.data[0]).to.include.keys('productId','name','description','price','categoryId','isActive'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products?page=3&pageSize=5",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "3"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.5 Get Product by ID - Success (ID 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('3.5.1. Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('3.5.2. Product 1 exists', function () { pm.expect(pm.response.json().name).to.eql('Product 1'); });",
+                  "pm.collectionVariables.set('seed_product_id', 1);",
+                  "const __arr = pm.response.json();",
+                  "pm.test('Model: Array response', function () { pm.expect(__arr).to.be.an('array'); });",
+                  "pm.test('Model: Array items include expected keys', function () { if (__arr && __arr.length) pm.expect(__arr[0]).to.include.keys('productId','name','description','price','categoryId','isActive'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.6 Get Product - Field Selection (Price, Name)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('3.6.1. Only selected fields', function () { var json = pm.response.json(); pm.expect(json).to.have.property('Name'); pm.expect(json).to.have.property('Price'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/1?select=Name,Price",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "1"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "Name,Price"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.7 Get Product - Not Found Error (ID 999)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('3.7.1. Not Found 404', function () { pm.response.to.have.status(404); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.8 Get Products by Category - Success",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('3.8.1. Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('3.8.2. Results are array', function () { pm.expect(pm.response.json()).to.be.an('array'); });",
+                  "const __arr = pm.response.json();",
+                  "pm.test('Model: Array response', function () { pm.expect(__arr).to.be.an('array'); });",
+                  "pm.test('Model: Array items include expected keys', function () { if (__arr && __arr.length) pm.expect(__arr[0]).to.include.keys('productId','name','description','price','categoryId','isActive'); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/Products/category/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Products",
+                "category",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.9 Create Product - Success",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "const product = pm.response.json();",
+                  "pm.test('3.9.1. Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('3.9.2. Product price is 35.50', function () { pm.expect(pm.response.json().price).to.eql(35.50); });",
+                  "pm.collectionVariables.set('new_product_id', pm.response.json().productId);",
+                  "pm.collectionVariables.set('primary_product_id', product.productId);",
+                  "const __resp = pm.response.json();",
+                  "const __body = (pm.request.body && pm.request.body.mode === 'raw' && pm.request.body.raw) ? JSON.parse(pm.request.body.raw) : null;",
+                  "pm.test('Model: product has expected keys', function () { pm.expect(__resp).to.include.keys('productId','name','description','price','categoryId','isActive'); });",
+                  "pm.test('Model: product name matches request', function () { if (__body && __body.hasOwnProperty('name')) pm.expect(__resp['name']).to.eql(__body['name']); });",
+                  "pm.test('Model: product description matches request', function () { if (__body && __body.hasOwnProperty('description')) pm.expect(__resp['description']).to.eql(__body['description']); });",
+                  "pm.test('Model: product price matches request', function () { if (__body && __body.hasOwnProperty('price')) pm.expect(__resp['price']).to.eql(__body['price']); });",
+                  "pm.test('Model: product categoryId matches request', function () { if (__body && __body.hasOwnProperty('categoryId')) pm.expect(__resp['categoryId']).to.eql(__body['categoryId']); });",
+                  "pm.test('Model: product isActive matches request', function () { if (__body && __body.hasOwnProperty('isActive')) pm.expect(__resp['isActive']).to.eql(__body['isActive']); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"{{unique_product_name}}\",\n    \"description\": \"Freshly brewed test coffee\",\n    \"price\": 35.50,\n    \"categoryId\": {{primary_category_id}},\n    \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.10 Create Product - Invalid Price (Negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('3.10.1. Bad Request 400 for negative price', function () { pm.response.to.have.status(400); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Bad Product\",\n    \"description\": \"Invalid\",\n    \"price\": -10.00,\n    \"categoryId\": {{primary_category_id}},\n    \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.11 Update Product - Success",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('3.11.1. Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('3.11.2. Updated price is 45.99', function () { pm.expect(pm.response.json().price).to.eql(45.99); });",
+                  "const __resp = pm.response.json();",
+                  "const __body = (pm.request.body && pm.request.body.mode === 'raw' && pm.request.body.raw) ? JSON.parse(pm.request.body.raw) : null;",
+                  "pm.test('Model: product has expected keys', function () { pm.expect(__resp).to.include.keys('productId','name','description','price','categoryId','isActive'); });",
+                  "pm.test('Model: product name matches request', function () { if (__body && __body.hasOwnProperty('name')) pm.expect(__resp['name']).to.eql(__body['name']); });",
+                  "pm.test('Model: product description matches request', function () { if (__body && __body.hasOwnProperty('description')) pm.expect(__resp['description']).to.eql(__body['description']); });",
+                  "pm.test('Model: product price matches request', function () { if (__body && __body.hasOwnProperty('price')) pm.expect(__resp['price']).to.eql(__body['price']); });",
+                  "pm.test('Model: product categoryId matches request', function () { if (__body && __body.hasOwnProperty('categoryId')) pm.expect(__resp['categoryId']).to.eql(__body['categoryId']); });",
+                  "pm.test('Model: product isActive matches request', function () { if (__body && __body.hasOwnProperty('isActive')) pm.expect(__resp['isActive']).to.eql(__body['isActive']); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Updated Coffee\", \"description\": \"Updated\", \"price\": 45.99, \"categoryId\": 1, \"isActive\": false}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/products/{{new_product_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{new_product_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.12 Update Product - Not Found Error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('3.12.1. Not Found 404', function () { pm.response.to.have.status(404); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"None\", \"description\": \"None\", \"price\": 1.0, \"categoryId\": 1}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/products/999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.13 Delete Product - Success",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('3.13.1. Status 204 No Content', function () { pm.response.to.have.status(204); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/{{new_product_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{new_product_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.14 Delete Product - Not Found Error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('3.14.1. Not Found 404 after deletion', function () { pm.response.to.have.status(404); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/{{new_product_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{new_product_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "IV. Payments CRUD (25 Tests)",
+      "item": [
+        {
+          "name": "4.1 Get All Payments - Seeded Data (20 records)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('4.1.1. Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('4.1.2. Total count >= 20', function () { pm.expect(pm.response.json().totalCount).to.be.at.least(20); });",
+                  "pm.test('4.1.3. Payment has required fields', function () { var p = pm.response.json().data[0]; pm.expect(p).to.have.property('paymentId'); pm.expect(p).to.have.property('amount'); pm.expect(p).to.have.property('paymentMethod'); });",
+                  "const __payload = pm.response.json();",
+                  "pm.test('Model: Paged payload has metadata', function () { pm.expect(__payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('Model: Items include expected keys', function () { if (__payload.data && __payload.data.length) pm.expect(__payload.data[0]).to.include.keys('paymentId','orderId','amount','paymentDate','paymentMethod'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment?page=1&pageSize=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.2 Get Payments - Sorted by Amount Descending",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('4.2.1. Payments sorted by amount', function () { var data = pm.response.json().data; if(data.length > 1) pm.expect(data[0].amount)<(data[1].amount); });",
+                  "const __payload = pm.response.json();",
+                  "pm.test('Model: Paged payload has metadata', function () { pm.expect(__payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('Model: Items include expected keys', function () { if (__payload.data && __payload.data.length) pm.expect(__payload.data[0]).to.include.keys('paymentId','orderId','amount','paymentDate','paymentMethod'); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment?sortBy=amount&sortDesc=true",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment"
+              ],
+              "query": [
+                {
+                  "key": "sortBy",
+                  "value": "amount"
+                },
+                {
+                  "key": "sortDesc",
+                  "value": "true"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.3 Get Payments - Search by Method",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('4.3.1. Search by payment method', function () { var data = pm.response.json().data; if(data.length > 0) pm.expect(data[0].paymentMethod).to.include.oneOf(['Cash', 'Credit Card']); });",
+                  "const __payload = pm.response.json();",
+                  "pm.test('Model: Paged payload has metadata', function () { pm.expect(__payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('Model: Items include expected keys', function () { if (__payload.data && __payload.data.length) pm.expect(__payload.data[0]).to.include.keys('paymentId','orderId','amount','paymentDate','paymentMethod'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment?search=Card",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Card"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.4 Get Payment by ID - Success (ID 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('4.4.1. Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('4.4.2. Payment 1 exists', function () { pm.expect(pm.response.json()).to.have.property('paymentId'); });",
+                  "pm.collectionVariables.set('seed_payment_id', pm.response.json().paymentId);",
+                  "const __resp = pm.response.json();",
+                  "pm.test('Model: payment has expected keys', function () { pm.expect(__resp).to.include.keys('paymentId','orderId','amount','paymentDate','paymentMethod'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.5 Get Payment - Field Selection",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('4.5.1. Only selected fields returned', function () { var json = pm.response.json(); pm.expect(json).to.have.property('Amount'); pm.expect(json).to.have.property('PaymentMethod'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment/1?select=Amount,PaymentMethod",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment",
+                "1"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "Amount,PaymentMethod"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.6 Get Payment - Not Found Error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('4.6.1. Not Found 404', function () { pm.response.to.have.status(404); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment/999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment",
+                "999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.7 Create Payment - Success",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('4.7.1. Status 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('4.7.2. Amount matches', function () { pm.expect(pm.response.json().amount).to.eql(250.75); });",
+                  "pm.collectionVariables.set('new_payment_id', pm.response.json().paymentId);",
+                  "const __resp = pm.response.json();",
+                  "const __body = (pm.request.body && pm.request.body.mode === 'raw' && pm.request.body.raw) ? JSON.parse(pm.request.body.raw) : null;",
+                  "pm.test('Model: payment has expected keys', function () { pm.expect(__resp).to.include.keys('paymentId','orderId','amount','paymentDate','paymentMethod'); });",
+                  "pm.test('Model: payment orderId matches request', function () { if (__body && __body.hasOwnProperty('orderId')) pm.expect(__resp['orderId']).to.eql(__body['orderId']); });",
+                  "pm.test('Model: payment amount matches request', function () { if (__body && __body.hasOwnProperty('amount')) pm.expect(__resp['amount']).to.eql(__body['amount']); });",
+                  "pm.test('Model: payment paymentMethod matches request', function () { if (__body && __body.hasOwnProperty('paymentMethod')) pm.expect(__resp['paymentMethod']).to.eql(__body['paymentMethod']); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"orderId\": 1, \"amount\": 250.75, \"paymentMethod\": \"Credit Card\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payment",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.8 Create Payment - Invalid Amount (Zero)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('4.8.1. Bad Request 400 for zero amount', function () { pm.response.to.have.status(400); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"orderId\": 1, \"amount\": 0, \"paymentMethod\": \"Cash\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payment",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.9 Create Payment - Missing OrderId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('4.9.1. Bad Request 400 for missing OrderId', function () { pm.response.to.have.status(400); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amount\": 100.0, \"paymentMethod\": \"Cash\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payment",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.10 Update Payment - Success",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('4.10.1. Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('4.10.2. Updated amount is 300.00', function () { pm.expect(pm.response.json().amount).to.eql(300.00); });",
+                  "const __resp = pm.response.json();",
+                  "const __body = (pm.request.body && pm.request.body.mode === 'raw' && pm.request.body.raw) ? JSON.parse(pm.request.body.raw) : null;",
+                  "pm.test('Model: payment has expected keys', function () { pm.expect(__resp).to.include.keys('paymentId','orderId','amount','paymentDate','paymentMethod'); });",
+                  "pm.test('Model: payment orderId matches request', function () { if (__body && __body.hasOwnProperty('orderId')) pm.expect(__resp['orderId']).to.eql(__body['orderId']); });",
+                  "pm.test('Model: payment amount matches request', function () { if (__body && __body.hasOwnProperty('amount')) pm.expect(__resp['amount']).to.eql(__body['amount']); });",
+                  "pm.test('Model: payment paymentMethod matches request', function () { if (__body && __body.hasOwnProperty('paymentMethod')) pm.expect(__resp['paymentMethod']).to.eql(__body['paymentMethod']); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"orderId\": 1, \"amount\": 300.00, \"paymentMethod\": \"Debit Card\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payment/{{new_payment_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment",
+                "{{new_payment_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.11 Update Payment - Not Found Error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('4.11.1. Not Found 404', function () { pm.response.to.have.status(404); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"orderId\": 1, \"amount\": 50.0, \"paymentMethod\": \"Cash\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payment/999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment",
+                "999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.12 Delete Payment - Success",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('4.12.1. Status 204 No Content', function () { pm.response.to.have.status(204); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment/{{new_payment_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment",
+                "{{new_payment_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4.13 Delete Payment - Not Found Error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('4.13.1. Not Found 404 after deletion', function () { pm.response.to.have.status(404); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment/{{new_payment_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment",
+                "{{new_payment_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "V. Orders & OrderDetails (10 Tests)",
+      "item": [
+        {
+          "name": "5.1 Create Order - Primary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "const order = pm.response.json();",
+                  "pm.test('5.1.1. Order created (201)', function () { pm.response.to.have.status(201); });",
+                  "pm.test('5.1.2. Order response includes id and user', function () { pm.expect(order).to.include.keys('orderId','userId'); });",
+                  "pm.collectionVariables.set('created_order_id', order.orderId);",
+                  "const __resp = pm.response.json();",
+                  "const __body = (pm.request.body && pm.request.body.mode === 'raw' && pm.request.body.raw) ? JSON.parse(pm.request.body.raw) : null;",
+                  "pm.test('Model: order has expected keys', function () { pm.expect(__resp).to.include.keys('orderId','userId','orderDate','status','paymentId'); });",
+                  "pm.test('Model: order userId matches request', function () { if (__body && __body.hasOwnProperty('userId')) pm.expect(__resp['userId']).to.eql(__body['userId']); });",
+                  "pm.test('Model: order status matches request', function () { if (__body && __body.hasOwnProperty('status')) pm.expect(__resp['status']).to.eql(__body['status']); });",
+                  "pm.test('Model: order paymentId matches request', function () { if (__body && __body.hasOwnProperty('paymentId')) pm.expect(__resp['paymentId']).to.eql(__body['paymentId']); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"userId\": \"{{admin_user_id}}\",\n    \"status\": \"Pending\",\n    \"paymentId\": null\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.2 Get Orders - Paged Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "const payload = pm.response.json();",
+                  "pm.test('5.2.1. Status 200 for orders list', function () { pm.response.to.have.status(200); });",
+                  "pm.test('5.2.2. Orders response contains paging metadata', function () { pm.expect(payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('5.2.3. Orders data contains expected fields', function () { if (payload.data.length) { pm.expect(payload.data[0]).to.include.keys('orderId','userId','status'); } });",
+                  "const __payload = pm.response.json();",
+                  "pm.test('Model: Paged payload has metadata', function () { pm.expect(__payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('Model: Items include expected keys', function () { if (__payload.data && __payload.data.length) pm.expect(__payload.data[0]).to.include.keys('orderId','userId','orderDate','status','paymentId'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.3 Get Order By Id - Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "const order = pm.response.json();",
+                  "pm.test('5.3.1. Status 200 for order by id', function () { pm.response.to.have.status(200); });",
+                  "pm.test('5.3.2. Order payload includes expected properties', function () { pm.expect(order).to.include.keys('orderId','userId','status'); });",
+                  "const __payload = pm.response.json();",
+                  "pm.test('Model: Paged payload has metadata', function () { pm.expect(__payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('Model: Items include expected keys', function () { if (__payload.data && __payload.data.length) pm.expect(__payload.data[0]).to.include.keys('orderId','userId','orderDate','status','paymentId'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/orders/{{created_order_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{created_order_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.4 Update Order - Success",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "const order = pm.response.json();",
+                  "pm.test('5.4.1. Status 200 for order update', function () { pm.response.to.have.status(200); });",
+                  "pm.test('5.4.2. Order status updated to Completed', function () { pm.expect(order.status).to.equal('Completed'); });",
+                  "const __resp = pm.response.json();",
+                  "const __body = (pm.request.body && pm.request.body.mode === 'raw' && pm.request.body.raw) ? JSON.parse(pm.request.body.raw) : null;",
+                  "pm.test('Model: order has expected keys', function () { pm.expect(__resp).to.include.keys('orderId','userId','orderDate','status','paymentId'); });",
+                  "pm.test('Model: order userId matches request', function () { if (__body && __body.hasOwnProperty('userId')) pm.expect(__resp['userId']).to.eql(__body['userId']); });",
+                  "pm.test('Model: order status matches request', function () { if (__body && __body.hasOwnProperty('status')) pm.expect(__resp['status']).to.eql(__body['status']); });",
+                  "pm.test('Model: order paymentId matches request', function () { if (__body && __body.hasOwnProperty('paymentId')) pm.expect(__resp['paymentId']).to.eql(__body['paymentId']); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"userId\": \"{{admin_user_id}}\",\n    \"status\": \"Completed\",\n    \"paymentId\": null\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/orders/{{created_order_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{created_order_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.5 Create Order - Temp for Delete",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "const order = pm.response.json();",
+                  "pm.test('5.5.1. Temp order created (201)', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('temp_order_id', order.orderId);",
+                  "const __resp = pm.response.json();",
+                  "const __body = (pm.request.body && pm.request.body.mode === 'raw' && pm.request.body.raw) ? JSON.parse(pm.request.body.raw) : null;",
+                  "pm.test('Model: order has expected keys', function () { pm.expect(__resp).to.include.keys('orderId','userId','orderDate','status','paymentId'); });",
+                  "pm.test('Model: order userId matches request', function () { if (__body && __body.hasOwnProperty('userId')) pm.expect(__resp['userId']).to.eql(__body['userId']); });",
+                  "pm.test('Model: order status matches request', function () { if (__body && __body.hasOwnProperty('status')) pm.expect(__resp['status']).to.eql(__body['status']); });",
+                  "pm.test('Model: order paymentId matches request', function () { if (__body && __body.hasOwnProperty('paymentId')) pm.expect(__resp['paymentId']).to.eql(__body['paymentId']); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"userId\": \"{{admin_user_id}}\",\n    \"status\": \"Temp-Pending\",\n    \"paymentId\": null\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.6 Delete Order - Temp Success",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('5.6.1. Temp order delete returns 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/orders/{{temp_order_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{temp_order_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.7 Get Temp Order After Delete - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "const payload = pm.response.json();",
+                  "pm.test('5.7.1. Status 404 for deleted order', function () { pm.response.to.have.status(404); });",
+                  "pm.test('5.7.2. Deleted order response contains message', function () { pm.expect(payload).to.have.property('message'); });",
+                  "const __payload = pm.response.json();",
+                  "pm.test('Model: Paged payload has metadata', function () { pm.expect(__payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('Model: Items include expected keys', function () { if (__payload.data && __payload.data.length) pm.expect(__payload.data[0]).to.include.keys('orderId','userId','orderDate','status','paymentId'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/orders/{{temp_order_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{temp_order_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.8 Get Order - Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "const payload = pm.response.json();",
+                  "pm.test('5.8.1. Status 404 for non-existent order', function () { pm.response.to.have.status(404); });",
+                  "pm.test('5.8.2. Not found order response contains message', function () { pm.expect(payload).to.have.property('message'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/orders/999999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.9 Create Order Detail - Primary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "const detail = pm.response.json();",
+                  "pm.test('5.9.1. Order detail created (201)', function () { pm.response.to.have.status(201); });",
+                  "pm.test('5.9.2. Order detail response contains ids', function () { pm.expect(detail).to.include.keys('orderDetailId','orderId','productId'); });",
+                  "pm.collectionVariables.set('created_order_detail_id', detail.orderDetailId);",
+                  "const __resp = pm.response.json();",
+                  "const __body = (pm.request.body && pm.request.body.mode === 'raw' && pm.request.body.raw) ? JSON.parse(pm.request.body.raw) : null;",
+                  "pm.test('Model: orderDetail has expected keys', function () { pm.expect(__resp).to.include.keys('orderDetailId','orderId','productId','quantity','unitPrice'); });",
+                  "pm.test('Model: orderDetail orderId matches request', function () { if (__body && __body.hasOwnProperty('orderId')) pm.expect(__resp['orderId']).to.eql(__body['orderId']); });",
+                  "pm.test('Model: orderDetail productId matches request', function () { if (__body && __body.hasOwnProperty('productId')) pm.expect(__resp['productId']).to.eql(__body['productId']); });",
+                  "pm.test('Model: orderDetail quantity matches request', function () { if (__body && __body.hasOwnProperty('quantity')) pm.expect(__resp['quantity']).to.eql(__body['quantity']); });",
+                  "pm.test('Model: orderDetail unitPrice matches request', function () { if (__body && __body.hasOwnProperty('unitPrice')) pm.expect(__resp['unitPrice']).to.eql(__body['unitPrice']); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"orderId\": {{created_order_id}},\n    \"productId\": 1,\n    \"quantity\": 2,\n    \"unitPrice\": 21.49\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/orderdetails",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orderdetails"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.10 Get Order Details - Paged Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "const payload = pm.response.json();",
+                  "pm.test('5.10.1. Status 200 for order details list', function () { pm.response.to.have.status(200); });",
+                  "pm.test('5.10.2. Order details response contains paging metadata', function () { pm.expect(payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('5.10.3. Order detail items include required fields', function () { if (payload.data.length) { pm.expect(payload.data[0]).to.include.keys('orderDetailId','orderId','productId'); } });",
+                  "const __payload = pm.response.json();",
+                  "pm.test('Model: Paged payload has metadata', function () { pm.expect(__payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('Model: Items include expected keys', function () { if (__payload.data && __payload.data.length) pm.expect(__payload.data[0]).to.include.keys('orderDetailId','orderId','productId','quantity','unitPrice'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/orderdetails",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orderdetails"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.11 Get Order Detail By Id - Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "const detail = pm.response.json();",
+                  "pm.test('5.11.1. Status 200 for order detail by id', function () { pm.response.to.have.status(200); });",
+                  "pm.test('5.11.2. Order detail payload includes expected properties', function () { pm.expect(detail).to.include.keys('orderDetailId','orderId','productId'); });",
+                  "const __payload = pm.response.json();",
+                  "pm.test('Model: Paged payload has metadata', function () { pm.expect(__payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('Model: Items include expected keys', function () { if (__payload.data && __payload.data.length) pm.expect(__payload.data[0]).to.include.keys('orderDetailId','orderId','productId','quantity','unitPrice'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/orderdetails/{{created_order_detail_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orderdetails",
+                "{{created_order_detail_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.12 Update Order Detail - Success",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "const detail = pm.response.json();",
+                  "pm.test('5.12.1. Status 200 for order detail update', function () { pm.response.to.have.status(200); });",
+                  "pm.test('5.12.2. Order detail quantity updated', function () { pm.expect(detail.quantity).to.equal(3); });",
+                  "const __resp = pm.response.json();",
+                  "const __body = (pm.request.body && pm.request.body.mode === 'raw' && pm.request.body.raw) ? JSON.parse(pm.request.body.raw) : null;",
+                  "pm.test('Model: orderDetail has expected keys', function () { pm.expect(__resp).to.include.keys('orderDetailId','orderId','productId','quantity','unitPrice'); });",
+                  "pm.test('Model: orderDetail orderId matches request', function () { if (__body && __body.hasOwnProperty('orderId')) pm.expect(__resp['orderId']).to.eql(__body['orderId']); });",
+                  "pm.test('Model: orderDetail productId matches request', function () { if (__body && __body.hasOwnProperty('productId')) pm.expect(__resp['productId']).to.eql(__body['productId']); });",
+                  "pm.test('Model: orderDetail quantity matches request', function () { if (__body && __body.hasOwnProperty('quantity')) pm.expect(__resp['quantity']).to.eql(__body['quantity']); });",
+                  "pm.test('Model: orderDetail unitPrice matches request', function () { if (__body && __body.hasOwnProperty('unitPrice')) pm.expect(__resp['unitPrice']).to.eql(__body['unitPrice']); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"orderId\": {{created_order_id}},\n    \"productId\": 1,\n    \"quantity\": 3,\n    \"unitPrice\": 21.49\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/orderdetails/{{created_order_detail_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orderdetails",
+                "{{created_order_detail_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.13 Create Order Detail - Temp for Delete",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "const detail = pm.response.json();",
+                  "pm.test('5.13.1. Temp order detail created (201)', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('temp_order_detail_id', detail.orderDetailId);",
+                  "const __resp = pm.response.json();",
+                  "const __body = (pm.request.body && pm.request.body.mode === 'raw' && pm.request.body.raw) ? JSON.parse(pm.request.body.raw) : null;",
+                  "pm.test('Model: orderDetail has expected keys', function () { pm.expect(__resp).to.include.keys('orderDetailId','orderId','productId','quantity','unitPrice'); });",
+                  "pm.test('Model: orderDetail orderId matches request', function () { if (__body && __body.hasOwnProperty('orderId')) pm.expect(__resp['orderId']).to.eql(__body['orderId']); });",
+                  "pm.test('Model: orderDetail productId matches request', function () { if (__body && __body.hasOwnProperty('productId')) pm.expect(__resp['productId']).to.eql(__body['productId']); });",
+                  "pm.test('Model: orderDetail quantity matches request', function () { if (__body && __body.hasOwnProperty('quantity')) pm.expect(__resp['quantity']).to.eql(__body['quantity']); });",
+                  "pm.test('Model: orderDetail unitPrice matches request', function () { if (__body && __body.hasOwnProperty('unitPrice')) pm.expect(__resp['unitPrice']).to.eql(__body['unitPrice']); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"orderId\": {{created_order_id}},\n    \"productId\": 1,\n    \"quantity\": 1,\n    \"unitPrice\": 21.49\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/orderdetails",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orderdetails"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.14 Delete Order Detail - Temp Success",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('5.14.1. Temp order detail delete returns 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/orderdetails/{{temp_order_detail_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orderdetails",
+                "{{temp_order_detail_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.15 Get Temp Order Detail After Delete - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "const payload = pm.response.json();",
+                  "pm.test('5.15.1. Status 404 for deleted order detail', function () { pm.response.to.have.status(404); });",
+                  "pm.test('5.15.2. Deleted order detail response contains message', function () { pm.expect(payload).to.have.property('message'); });",
+                  "const __payload = pm.response.json();",
+                  "pm.test('Model: Paged payload has metadata', function () { pm.expect(__payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('Model: Items include expected keys', function () { if (__payload.data && __payload.data.length) pm.expect(__payload.data[0]).to.include.keys('orderDetailId','orderId','productId','quantity','unitPrice'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/orderdetails/{{temp_order_detail_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orderdetails",
+                "{{temp_order_detail_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.16 Get Order Details By Order - Array Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "const details = pm.response.json();",
+                  "pm.test('5.16.1. Status 200 for order details by order', function () { pm.response.to.have.status(200); });",
+                  "pm.test('5.16.2. Order details by order returns array with expected fields', function () { pm.expect(details).to.be.an('array'); if (details.length) { pm.expect(details[0]).to.include.keys('orderDetailId','orderId'); } });",
+                  "const __arr = pm.response.json();",
+                  "pm.test('Model: Array response', function () { pm.expect(__arr).to.be.an('array'); });",
+                  "pm.test('Model: Array items include expected keys', function () { if (__arr && __arr.length) pm.expect(__arr[0]).to.include.keys('orderDetailId','orderId','productId','quantity','unitPrice'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/orderdetails/order/{{created_order_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orderdetails",
+                "order",
+                "{{created_order_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5.17 Get Order Detail - Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "const payload = pm.response.json();",
+                  "pm.test('5.17.1. Status 404 for non-existent order detail', function () { pm.response.to.have.status(404); });",
+                  "pm.test('5.17.2. Not found order detail response contains message', function () { pm.expect(payload).to.have.property('message'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/orderdetails/999999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "orderdetails",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "VI. Content Negotiation (5 Tests)",
+      "item": [
+        {
+          "name": "6.1 Get Categories - XML Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: XML Content-Type when applicable', function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/xml'); });",
+                  "pm.test('6.1.1. XML content type returned', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/xml'); });",
+                  "const __payload = pm.response.json();",
+                  "pm.test('Model: Paged payload has metadata', function () { pm.expect(__payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('Model: Items include expected keys', function () { if (__payload.data && __payload.data.length) pm.expect(__payload.data[0]).to.include.keys('categoryId','name','description','createdDate'); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/xml"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.2 Get Products - XML Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: XML Content-Type when applicable', function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/xml'); });",
+                  "pm.test('6.2.1. XML content type for products', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/xml'); });",
+                  "const __payload = pm.response.json();",
+                  "pm.test('Model: Paged payload has metadata', function () { pm.expect(__payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('Model: Items include expected keys', function () { if (__payload.data && __payload.data.length) pm.expect(__payload.data[0]).to.include.keys('productId','name','description','price','categoryId','isActive'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/xml"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6.3 Get Payments - XML Format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: XML Content-Type when applicable', function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/xml'); });",
+                  "pm.test('6.3.1. XML content type for payments', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/xml'); });",
+                  "const __payload = pm.response.json();",
+                  "pm.test('Model: Paged payload has metadata', function () { pm.expect(__payload).to.have.keys('data','page','pageSize','totalCount','totalPages','hasPrevious','hasNext'); });",
+                  "pm.test('Model: Items include expected keys', function () { if (__payload.data && __payload.data.length) pm.expect(__payload.data[0]).to.include.keys('paymentId','orderId','amount','paymentDate','paymentMethod'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/xml"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "VII. Error Handling (8 Tests)",
+      "item": [
+        {
+          "name": "7.1 Invalid Route - 404 Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('7.1.1. Not Found 404', function () { pm.response.to.have.status(404); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invalid-route",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invalid-route"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "7.2 Invalid HTTP Method - 404/405",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('7.2.1. Method not allowed or not found', function () { pm.response.to.have.status(405) });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/categories/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "7.3 Invalid Token - 401 Unauthorized",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('7.3.1. Unauthorized with invalid token', function () { pm.response.to.have.status(401); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{wrong_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid.token.here"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "7.4 Empty Request Body - 400 Bad Request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Format checks added automatically",
+                  "pm.test('Format: Content-Type header present', function () { pm.expect(pm.response.headers.has(\"Content-Type\")).to.be.true; });",
+                  "pm.test('Format: Body is JSON or empty for 204', function () { if (pm.response.code === 204) { pm.expect(pm.response.text()).to.be.empty; } else { pm.expect(() => pm.response.json()).to.not.throw(); } });",
+                  "pm.test('Format: JSON Content-Type when applicable', function () { if (pm.response.code !== 204) { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include('application/json'); } });",
+                  "pm.test('7.4.1. Bad Request for empty body', function () { pm.response.to.have.status(400); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "requests": {},
+        "exec": [
+          "pm.collectionVariables.set('base_url', 'http://localhost:8300');",
+          "pm.collectionVariables.set('unique_category_name', 'Category ' + Date.now());",
+          "pm.collectionVariables.set('unique_product_name', 'Product ' + Date.now());"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "refresh_token",
+      "value": ""
+    },
+    {
+      "key": "admin_user_id",
+      "value": ""
+    },
+    {
+      "key": "seed_category_id",
+      "value": "1"
+    },
+    {
+      "key": "seed_product_id",
+      "value": "1"
+    },
+    {
+      "key": "seed_payment_id",
+      "value": "1"
+    },
+    {
+      "key": "new_category_id",
+      "value": ""
+    },
+    {
+      "key": "new_product_id",
+      "value": ""
+    },
+    {
+      "key": "new_payment_id",
+      "value": ""
+    },
+    {
+      "key": "unique_category_name",
+      "value": ""
+    },
+    {
+      "key": "unique_product_name",
+      "value": ""
+    },
+    {
+      "key": "test_user_token",
+      "value": ""
+    },
+    {
+      "key": "created_order_id",
+      "value": ""
+    },
+    {
+      "key": "temp_order_id",
+      "value": ""
+    },
+    {
+      "key": "created_order_detail_id",
+      "value": ""
+    },
+    {
+      "key": "temp_order_detail_id",
+      "value": ""
+    },
+    {
+      "key": "primary_category_id",
+      "value": ""
+    },
+    {
+      "key": "primary_product_id",
+      "value": ""
+    }
+  ]
+}
